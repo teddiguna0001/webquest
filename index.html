@@ -1,329 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#100e0d">
-<title>WEBQUEST — Round 3: The Final Cipher</title>
-
-<!-- Gothic display type + readable archival serif -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100e0d"><title>WEBQUEST — Round 3: The Final Cipher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --bg:#100f0e;--panel:#171513;--paper:#e7d9c3;--muted:#b9aa96;
-  --rust:#a33e27;--rust2:#6f2d20;--line:rgba(210,184,151,.42);
-  --gold:#c8a77d;--green:#81947e;--serif:"Cormorant Garamond",Georgia,serif;
-  --gothic:"UnifrakturCook",Georgia,serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;color:var(--paper);font-family:var(--serif);font-size:16px;
- background-color:var(--bg);
- background-image:radial-gradient(ellipse at 50% 15%,rgba(117,54,35,.13),transparent 38%),
- repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0px,rgba(255,255,255,.012) 1px,transparent 1px,transparent 4px);
-}
-a{color:inherit}
-.topbar{height:42px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5.5%;font-family:var(--serif);font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
-.brand{color:var(--paper);font-weight:700}
-.brand:before{content:"✦";color:var(--rust);margin-right:9px}
-.nav{display:flex;gap:22px}
-.nav a{text-decoration:none;opacity:.75}.nav a:hover{color:var(--paper);opacity:1}
-.hero{min-height:410px;text-align:center;padding:76px 20px 62px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);
- background:linear-gradient(180deg,rgba(10,9,8,.1),rgba(10,9,8,.1) 62%,rgba(111,45,32,.55)),
- radial-gradient(ellipse at 50% 100%,rgba(146,59,37,.38),transparent 55%)}
-.eyebrow{font-size:10px;letter-spacing:3px;color:#b34c32;text-transform:uppercase;font-weight:700}
-h1{font-family:var(--gothic);font-size:clamp(48px,8vw,86px);font-weight:700;line-height:.9;margin:22px auto 18px;max-width:800px;text-shadow:0 3px 20px #000}
-.hero p{max-width:490px;margin:0 auto;color:#d0c1ad;font-size:15px;line-height:1.45}
-.actions{display:flex;justify-content:center;gap:10px;margin-top:24px;flex-wrap:wrap}
-button,.button{font-family:var(--serif);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:11px;color:var(--paper);background:transparent;border:1px solid var(--paper);padding:11px 19px;cursor:pointer;transition:.2s}
-button:hover,.button:hover{background:var(--paper);color:#17110e}
-button:disabled{opacity:.35;cursor:not-allowed}
-button:disabled:hover{background:transparent;color:var(--paper)}
-main{max-width:1050px;margin:auto}
-.section{padding:58px 22px;border-bottom:1px solid rgba(210,184,151,.25)}
-.intro-card{max-width:650px;margin:0 auto;border:1px solid var(--line);padding:27px 34px;text-align:center;position:relative;background:rgba(22,19,17,.72);box-shadow:0 12px 40px #0005}
-.intro-card:before,.intro-card:after{content:"✦";position:absolute;color:var(--rust);font-size:11px;top:9px}
-.intro-card:before{left:10px}.intro-card:after{right:10px}
-h2,h3{font-family:var(--gothic);font-weight:700}
-.intro-card h2{font-size:34px;margin:8px 0 10px}
-.intro-card p{line-height:1.5;color:var(--muted);margin:0;font-size:15px}
-.section-heading{text-align:center;margin-bottom:30px}
-.section-heading h2{font-size:39px;margin:8px 0}
-.stage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
-.stage-card{min-height:190px;padding:20px 17px 22px;background:linear-gradient(145deg,#e4d7c2,#cbb99e);color:#34271e;position:relative;clip-path:polygon(0 0,100% 0,100% 94%,94% 97%,87% 94%,80% 98%,72% 94%,64% 98%,56% 94%,48% 98%,40% 94%,32% 98%,24% 94%,16% 98%,8% 94%,0 97%);box-shadow:0 10px 20px #0008}
-.stage-card:before{content:"";position:absolute;top:7px;left:50%;width:7px;height:7px;background:#a93d27;border-radius:50%;box-shadow:0 1px 3px #542014}
-.stage-card .number{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#8e3828;font-weight:700}
-.stage-card h3{font-size:24px;margin:8px 0 5px}
-.stage-card p{font-size:13px;line-height:1.3;margin:0 0 16px;color:#57483a}
-.stage-card .status{border-top:1px solid #8d7b65;padding-top:9px;font-size:9px;letter-spacing:1.3px;text-transform:uppercase;font-weight:700}
-.stage-card.active{outline:2px solid var(--rust);outline-offset:3px}
-.stage-card.done{background:linear-gradient(145deg,#d7d9c7,#b7c0aa)}
-.archive{display:grid;grid-template-columns:1fr 1.25fr;gap:35px;align-items:center}
-.archive h2{font-size:38px;margin:7px 0}
-.archive-copy p{color:var(--muted);line-height:1.5}
-.folio{min-height:250px;border:1px solid #9b6049;border-radius:48% 48% 0 0 / 22% 22% 0 0;padding:24px;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 80%,rgba(117,52,34,.34),transparent 58%),#111311;position:relative;box-shadow:inset 0 0 0 10px rgba(190,150,112,.07)}
-.arch{width:120px;height:145px;border:1px solid rgba(202,173,139,.5);border-bottom:0;border-radius:65px 65px 0 0;display:grid;place-items:center;color:var(--gold);font-size:30px}
-.folio small{color:var(--muted);letter-spacing:2px;font-size:9px}
-.game{padding-top:58px}
-.game-shell{border:1px solid var(--line);background:rgba(19,17,15,.9);padding:25px;max-width:850px;margin:0 auto}
-.game-top{display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:20px;flex-wrap:wrap}
-.game-top h2{font-size:31px;margin:0}
-.progress-wrap{height:5px;background:#39312b;margin:16px 0 25px}
-.progress{height:100%;width:0;background:var(--rust);transition:width .3s}
-.stage-panel{display:none}.stage-panel.active{display:block}
-.stage-panel h3{font-size:30px;margin:0 0 8px}
-.stage-panel p{color:var(--muted);line-height:1.5}
-.clue-box{border:1px solid rgba(180,130,93,.45);background:#100f0e;padding:18px;margin:18px 0;color:#d9c9b3}
-.clue-box strong{color:#d18b68}
-.question{margin:18px 0}
-input{width:100%;padding:13px 14px;background:#0d0c0b;border:1px solid var(--line);color:var(--paper);font-family:var(--serif);font-size:17px;outline:none}
-input:focus{border-color:var(--gold)}
-.hint{color:#b88b68!important;font-style:italic;font-size:14px}
-.feedback{min-height:24px;margin-top:12px;font-weight:700}
-.reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
-.reward{border:1px solid var(--line);padding:18px;text-align:center;background:#13110f}
-.reward .letter{font-family:var(--gothic);font-size:45px;color:var(--gold);display:block;min-height:52px}
-.reward small{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
-.final-box{max-width:850px;margin:30px auto 0;border:1px solid var(--line);padding:24px;text-align:center}
-.final-box h3{font-size:32px;margin:0 0 8px}
-.footer{text-align:center;padding:30px 15px;color:#827363;font-size:11px;letter-spacing:1.5px}
-.hidden{display:none!important}
-#connection{font-size:12px;color:var(--muted)}
-
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:left;margin-top:18px}
-.field label{display:block;color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 6px}
-.panel-box{max-width:850px;margin:24px auto;border:1px solid var(--line);background:rgba(19,17,15,.9);padding:24px}
-.panel-box h2{font-size:32px;margin:0 0 8px}.panel-box p{color:var(--muted);line-height:1.45}
-.status-line{min-height:22px;color:var(--gold);font-size:13px;margin-top:12px}
-.table-wrap{overflow-x:auto;margin-top:16px}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--gold);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}td{color:var(--paper)}
-.timer{font-size:22px;color:var(--gold);font-weight:700;letter-spacing:2px}
-.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:650px){.form-grid,.admin-grid{grid-template-columns:1fr}.panel-box{padding:18px}.nav{gap:10px}.nav a{font-size:9px}}
-
-@media(max-width:760px){.stage-grid{grid-template-columns:repeat(2,1fr)}.archive{grid-template-columns:1fr}.folio{min-height:210px}.hero{min-height:370px;padding-top:65px}.nav{gap:10px}.topbar{padding:0 15px}}
-@media(max-width:430px){.stage-grid{grid-template-columns:1fr}.stage-card{min-height:155px}.game-shell{padding:17px}.reward-grid{grid-template-columns:1fr 1fr}.nav a:nth-child(n+3){display:none}.hero p{font-size:14px}}
-</style>
-</head>
-<body>
-<header class="topbar">
-  <div class="brand">WEBQUEST — ROUND 3</div>
-  <nav class="nav"><a href="#overview">Overview</a><a href="#registration">Register</a><a href="#leaderboard">Leaderboard</a><a href="#admin">Admin</a></nav>
-</header>
-
-<section class="hero" id="overview">
-  <div class="eyebrow">WEBQUEST · ROUND 3 · THE FINAL CHALLENGE</div>
-  <h1>The Final<br>Cipher</h1>
-  <p>DECODE THE ENCRYPTION. UNCOVER THE TRUTH. Four sealed investigations stand between your team and the final word. Register your team, begin the timer, solve each cipher, and reveal the hidden message.</p>
-  <div class="actions">
-    <button onclick="document.querySelector('#game').scrollIntoView({behavior:'smooth'})">Begin Investigation</button>
-    <button onclick="document.querySelector('#stages').scrollIntoView({behavior:'smooth'})">View the Four Ciphers</button>
-  </div>
-</section>
-
-<main>
-<section class="section">
-  <div class="intro-card">
-    <div class="eyebrow">✦ · THE BRIEF · ✦</div>
-    <h2>How to Proceed</h2>
-    <p>Every detail on this page—a sign, ornament, media file, and link—belongs to a larger web of concealed information. No detail is accidental. Study it, question it, and follow the evidence. Move methodically from section to section. Pay close attention to what is hidden, what is understated and what sits quietly behind the presentation layer; record each answer as you uncover it, and be cautious of errors in order to complete Round 3.</p>
-  </div>
-</section>
-
-<section class="section" id="registration">
-  <div class="section-heading"><div class="eyebrow">✦ · IDENTIFY YOUR INVESTIGATION TEAM · ✦</div><h2>Register the Investigators</h2></div>
-  <div class="panel-box" id="registrationBox">
-    <p>Enter the team leader details and the names of your fellow investigators. Player 2 and Player 3 are optional. A verification link will be sent to the team leader's email address.</p>
-    <form id="registerForm">
-      <div class="form-grid">
-        <div class="field"><label for="leaderName">Team Leader Name *</label><input id="leaderName" required maxlength="80" placeholder="Enter leader name"></div>
-        <div class="field"><label for="leaderEmail">Team Leader Email *</label><input id="leaderEmail" type="email" required maxlength="160" placeholder="name@example.com"></div>
-        <div class="field"><label for="player2">Player 2 Name (Optional)</label><input id="player2" maxlength="80" placeholder="Enter player 2 name"></div>
-        <div class="field"><label for="player3">Player 3 Name (Optional)</label><input id="player3" maxlength="80" placeholder="Enter player 3 name"></div>
-      </div>
-      <div class="actions"><button id="registerBtn" type="submit">Register Team</button></div>
-      <div class="status-line" id="registerStatus" aria-live="polite"></div>
-    </form>
-    <div id="registeredPanel" class="hidden">
-      <p id="registeredSummary"></p><div class="timer" id="timer">00:00:00</div>
-      <div class="actions"><button id="startBtn" type="button">Start Investigation</button><button id="signOutBtn" type="button">Sign Out</button></div>
-      <div class="status-line" id="startStatus"></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="leaderboard">
-  <div class="section-heading"><div class="eyebrow">✦ · LIVE ARCHIVE · ✦</div><h2>Investigation Leaderboard</h2><p style="color:var(--muted)">Rankings update as teams solve the ciphers.</p></div>
-  <div class="panel-box"><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Team Leader</th><th>Players</th><th>Stages</th><th>Time</th><th>Status</th></tr></thead><tbody id="leaderboardRows"><tr><td colspan="6">Loading leaderboard…</td></tr></tbody></table></div><div class="status-line" id="leaderboardStatus">Connecting to the live archive…</div></div>
-</section>
-
-<section class="section" id="admin">
-  <div class="section-heading"><div class="eyebrow">✦ · RESTRICTED ARCHIVE · ✦</div><h2>Administrator Access</h2></div>
-  <div class="panel-box">
-    <div id="adminLoginPanel"><p>Authorized administrators may sign in with their Supabase Auth email and password to view the complete team register and live leaderboard.</p>
-      <form id="adminLoginForm"><div class="form-grid"><div class="field"><label for="adminEmail">Admin Email</label><input id="adminEmail" type="email" required autocomplete="username" placeholder="admin@example.com"></div><div class="field"><label for="adminPassword">Admin Password</label><input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Password"></div></div><div class="actions"><button type="submit" id="adminLoginBtn">Admin Login</button></div></form>
-    </div>
-    <div class="status-line" id="adminStatus" aria-live="polite"></div>
-    <div id="adminDashboard" class="hidden"><div class="actions" style="justify-content:space-between"><h2>Registered Teams</h2><button id="adminLogoutBtn" type="button">Admin Logout</button></div><div class="table-wrap"><table><thead><tr><th>Leader</th><th>Email</th><th>Player 2</th><th>Player 3</th><th>Stages</th><th>Final Word</th><th>Time</th></tr></thead><tbody id="adminRows"><tr><td colspan="7">Loading teams…</td></tr></tbody></table></div></div>
-  </div>
-</section>
-
-<section class="section hidden" id="stages">
-  <div class="section-heading">
-    <div class="eyebrow">✦ · FOUR ENCRYPTED STAGES · ✦</div>
-    <h2>Four Cipher Trials</h2>
-  </div>
-  <div class="stage-grid">
-    <article class="stage-card" id="card1"><div class="number">Leaf 01 · Observation</div><h3>The Missing Signal</h3><p>Examine the page carefully. Something ordinary may reveal itself as unusual when viewed from the right perspective.</p><div class="status" id="status1">Inspect the Folio</div></article>
-    <article class="stage-card" id="card2"><div class="number">Leaf 02 · Inspection</div><h3>The Archive Cipher</h3><p>A visible document can hide another layer. Inspect its source, comments, and the names of its records.</p><div class="status" id="status2">Examine the Source</div></article>
-    <article class="stage-card" id="card3"><div class="number">Leaf 03 · Deduction</div><h3>The Broken Sequence</h3><p>Numbers and patterns are not always what they seem. Find the rule and follow it to its conclusion.</p><div class="status" id="status3">Return to the Logic</div></article>
-    <article class="stage-card" id="card4"><div class="number">Leaf 04 · Revelation</div><h3>The Final Decryption</h3><p>Gather what you have learned, connect the fragments, and enter the final sequence.</p><div class="status" id="status4">Unlock the Seal</div></article>
-  </div>
-</section>
-
-<section class="section archive hidden" id="archiveSection">
-  <div class="archive-copy">
-    <div class="eyebrow">✦ · VISUAL STUDY · ✦</div>
-    <h2>Archival Folio</h2>
-    <p>Not every mark is decoration. Inspect the page source and look for the archival record. The smallest detail may be the one that matters.</p>
-    <p><small>Record reference: <strong>archive_7.html</strong></small></p>
-  </div>
-  <div class="folio">
-    <div class="arch">✧</div>
-    <small>PLATE 03 · ARCHIVAL ARCHITECTURE · SPECIMEN PRESERVED FOR THE ROUND 3 FOLIO.</small>
-  </div>
-</section>
-
-<section class="section game hidden" id="game">
-  <div class="section-heading">
-    <div class="eyebrow">✦ · THE DECRYPTION CHAMBER · ✦</div>
-    <h2>The Investigation</h2>
-    <div id="connection">Checking your session…</div>
-  </div>
-  <div class="game-shell">
-    <div class="game-top">
-      <div><div class="eyebrow" id="stageKicker">LEAF 01 OF 04</div><h2 id="stageTitle">The Missing Signal</h2></div>
-      <div id="stageCount">0 / 4 completed</div>
-    </div>
-    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
-
-    <section class="stage-panel active" id="stage1">
-      <h3>01 — The Missing Signal</h3>
-      <p>Look closely at the damaged folio. A resource is missing, and the browser reports that it cannot be found. What is the familiar three-digit error code for a page that does not exist?</p>
-      <div class="clue-box"><strong>Field note:</strong> A missing page leaves a familiar mark. It is often seen when a link points to nowhere.</div>
-      <div class="question"><input id="answer1" autocomplete="off" placeholder="Enter the three-digit code"></div>
-      <p class="hint">Hint: The code begins with the number four.</p>
-      <button onclick="submitStage(1)">Submit Observation</button>
-    </section>
-
-    <section class="stage-panel" id="stage2">
-      <h3>02 — The Archive Cipher</h3>
-      <p>The visible folio is only the surface. Inspect this document's HTML source using <strong>Ctrl + U</strong> or your browser's Developer Tools. Search for the archival comment and note the record name.</p>
-      <div class="clue-box"><strong>Archival comment:</strong> The record is kept in the seventh archive. Its file is named <em>archive_7.html</em>. Use the archive name and number together.</div>
-      <div class="question"><input id="answer2" autocomplete="off" placeholder="Enter the archive reference (example: ARCHIVE7)"></div>
-      <p class="hint">Hint: Remove the underscore and file extension.</p>
-      <button onclick="submitStage(2)">Submit the Record</button>
-    </section>
-
-    <section class="stage-panel" id="stage3">
-      <h3>03 — The Broken Sequence</h3>
-      <p>A sequence has been written in the margin. Each number is twice the one before it.</p>
-      <div class="clue-box"><strong>2 → 4 → 8 → 16 → ?</strong><br>Find the next number. Enter only the number, not an explanation.</div>
-      <div class="question"><input id="answer3" autocomplete="off" placeholder="Enter the next number"></div>
-      <p class="hint">Hint: Continue the same multiplication rule.</p>
-      <button onclick="submitStage(3)">Submit the Deduction</button>
-    </section>
-
-    <section class="stage-panel" id="stage4">
-      <h3>04 — The Final Decryption</h3>
-      <p>The final encrypted phrase is assembled from the shadowed word and the recovered three-digit sequence. Combine both fragments without spaces.</p>
-      <div class="clue-box"><strong>Final inscription:</strong> The first fragment means a dark outline cast by light. The second fragment is the number recovered in the earlier cipher, followed by the digits 323. Join the word SHADOW and the digits 323.</div>
-      <div class="question"><input id="answer4" autocomplete="off" placeholder="Enter the final seal"></div>
-      <p class="hint">Hint: SHADOW followed by 323. No spaces.</p>
-      <button onclick="submitStage(4)">Break the Final Seal</button>
-    </section>
-    <div class="feedback" id="feedback" aria-live="polite"></div>
-  </div>
-
-  <div class="final-box" id="finalBox">
-    <div class="eyebrow">✦ · THE LAST INSCRIPTION · ✦</div>
-    <h3>Four Letters. One Final Word.</h3>
-    <p>Four secret letters are awarded in this round—one after each completed leaf. Collect them in order to reveal the final word.</p>
-    <div class="reward-grid" id="rewards">
-      <div class="reward"><small>Letter I · after Leaf 01</small><span class="letter" id="letter1">—</span><small id="letter1Status">Still concealed</small></div>
-      <div class="reward"><small>Letter II · after Leaf 02</small><span class="letter" id="letter2">—</span><small id="letter2Status">Still concealed</small></div>
-      <div class="reward"><small>Letter III · after Leaf 03</small><span class="letter" id="letter3">—</span><small id="letter3Status">Still concealed</small></div>
-      <div class="reward"><small>Letter IV · after Leaf 04</small><span class="letter" id="letter4">—</span><small id="letter4Status">Still concealed</small></div>
-    </div>
-    <div id="finalAnswerArea" class="hidden" style="margin-top:24px">
-      <p><strong>Final instruction:</strong> Arrange the four letters you earned, in stage order, to reveal the final word.</p>
-      <input id="finalAnswer" placeholder="Enter the four-letter word">
-      <div style="margin-top:14px"><button onclick="submitFinal()">Submit Final Word</button></div>
-    </div>
-    <div class="feedback" id="finalFeedback" aria-live="polite"></div>
-  </div>
-</section>
-</main>
-<footer class="footer">WEBQUEST · THE INTERNET MYSTERY · ROUND 03 · END OF FOLIO</footer>
-
-<!--
-ARCHIVAL NOTE:
-The record referred to in this folio is archive_7.html.
-The clue is intentionally part of the puzzle, not a security secret.
--->
-
+:root{--bg:#100f0e;--panel:#171513;--paper:#e7d9c3;--muted:#b9aa96;--rust:#a33e27;--line:rgba(210,184,151,.42);--gold:#c8a77d;--green:#81947e;--serif:"Cormorant Garamond",Georgia,serif;--gothic:"UnifrakturCook",Georgia,serif}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--paper);font-family:var(--serif);font-size:16px;background-color:var(--bg);background-image:radial-gradient(ellipse at 50% 15%,rgba(117,54,35,.13),transparent 38%),repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0,rgba(255,255,255,.012) 1px,transparent 1px,transparent 4px)}.topbar{height:42px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5.5%;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}.brand{color:var(--paper);font-weight:700}.brand:before{content:"✦";color:var(--rust);margin-right:9px}.nav{display:flex;gap:22px}.nav a{text-decoration:none;opacity:.75}.hero{min-height:390px;text-align:center;padding:70px 20px 55px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,transparent 62%,rgba(111,45,32,.55)),radial-gradient(ellipse at 50% 100%,rgba(146,59,37,.38),transparent 55%)}.eyebrow{font-size:10px;letter-spacing:3px;color:#b34c32;text-transform:uppercase;font-weight:700}h1{font-family:var(--gothic);font-size:clamp(48px,8vw,86px);line-height:.9;margin:22px auto 18px;text-shadow:0 3px 20px #000} .hero p{max-width:540px;margin:auto;color:#d0c1ad;line-height:1.45}.actions{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}button{font-family:var(--serif);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:11px;color:var(--paper);background:transparent;border:1px solid var(--paper);padding:11px 19px;cursor:pointer;transition:.2s}button:hover{background:var(--paper);color:#17110e}button:disabled{opacity:.35;cursor:not-allowed}main{max-width:1050px;margin:auto}.section{padding:52px 22px;border-bottom:1px solid rgba(210,184,151,.25)}.intro-card{max-width:650px;margin:auto;border:1px solid var(--line);padding:27px 34px;text-align:center;background:rgba(22,19,17,.72)}h2,h3{font-family:var(--gothic)}.intro-card h2{font-size:34px;margin:8px 0}.intro-card p,.panel-box p{line-height:1.5;color:var(--muted)}.section-heading{text-align:center;margin-bottom:25px}.section-heading h2{font-size:39px;margin:8px 0}.panel-box{max-width:850px;margin:22px auto;border:1px solid var(--line);background:rgba(19,17,15,.9);padding:24px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:left;margin-top:18px}.field label{display:block;color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}input{width:100%;padding:13px 14px;background:#0d0c0b;border:1px solid var(--line);color:var(--paper);font-family:var(--serif);font-size:17px;outline:none}input:focus{border-color:var(--gold)}.status-line{min-height:22px;color:var(--gold);font-size:13px;margin-top:12px}.table-wrap{overflow-x:auto;margin-top:16px}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--gold);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}.timer{font-size:22px;color:var(--gold);font-weight:700;letter-spacing:2px}.stage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}.stage-card{min-height:170px;padding:20px 17px;background:linear-gradient(145deg,#e4d7c2,#cbb99e);color:#34271e;position:relative}.stage-card h3{font-size:23px;margin:8px 0}.stage-card p{font-size:13px;color:#57483a}.stage-card .number,.stage-card .status{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold}.stage-card .status{border-top:1px solid #8d7b65;padding-top:9px}.stage-card.done{background:linear-gradient(145deg,#d7d9c7,#b7c0aa)}.archive{display:grid;grid-template-columns:1fr 1.25fr;gap:35px;align-items:center}.archive h2{font-size:38px}.archive-copy p{color:var(--muted);line-height:1.5}.folio{min-height:220px;border:1px solid #9b6049;border-radius:48% 48% 0 0 / 22% 22% 0 0;padding:24px;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 80%,rgba(117,52,34,.34),transparent 58%),#111311}.arch{width:120px;height:145px;border:1px solid rgba(202,173,139,.5);border-bottom:0;border-radius:65px 65px 0 0;display:grid;place-items:center;color:var(--gold);font-size:30px}.game-shell{border:1px solid var(--line);background:rgba(19,17,15,.9);padding:25px;max-width:850px;margin:auto}.game-top{display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:20px;flex-wrap:wrap}.game-top h2{font-size:31px;margin:0}.progress-wrap{height:5px;background:#39312b;margin:16px 0 25px}.progress{height:100%;width:0;background:var(--rust);transition:width .3s}.stage-panel{display:none}.stage-panel.active{display:block}.stage-panel h3{font-size:30px;margin:0 0 8px}.stage-panel p{color:var(--muted);line-height:1.5}.clue-box{border:1px solid rgba(180,130,93,.45);background:#100f0e;padding:18px;margin:18px 0;color:#d9c9b3}.clue-box strong{color:#d18b68}.hint{color:#b88b68!important;font-style:italic;font-size:14px}.feedback{min-height:24px;margin-top:12px;font-weight:700}.reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}.reward{border:1px solid var(--line);padding:18px;text-align:center;background:#13110f}.reward .letter{font-family:var(--gothic);font-size:45px;color:var(--gold);display:block;min-height:52px}.reward small{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}.final-box{max-width:850px;margin:30px auto 0;border:1px solid var(--line);padding:24px;text-align:center}.final-box h3{font-size:32px;margin:0 0 8px}.footer{text-align:center;padding:30px 15px;color:#827363;font-size:11px;letter-spacing:1.5px}.hidden{display:none!important}#connection{font-size:12px;color:var(--muted)}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.stage-grid{grid-template-columns:repeat(2,1fr)}.archive{grid-template-columns:1fr}.topbar{padding:0 15px}.nav{gap:10px}}@media(max-width:650px){.form-grid,.admin-grid{grid-template-columns:1fr}.panel-box{padding:18px}}@media(max-width:430px){.stage-grid{grid-template-columns:1fr}.stage-card{min-height:145px}.game-shell{padding:17px}.nav a:nth-child(n+3){display:none}.hero{padding-top:60px}}
+</style></head><body>
+<header class="topbar"><div class="brand">WEBQUEST — ROUND 3</div><nav class="nav"><a href="#overview">Overview</a><a href="#registration">Register</a><a href="#leaderboard">Leaderboard</a><a href="#admin">Admin</a></nav></header>
+<section class="hero" id="overview"><div class="eyebrow">WEBQUEST · ROUND 3 · THE FINAL CHALLENGE</div><h1>The Final<br>Cipher</h1><p>DECODE THE ENCRYPTION. UNCOVER THE TRUTH. Four sealed investigations stand between your team and the final word. Register your team, begin the timer, solve each cipher, and reveal the hidden message.</p><div class="actions"><button onclick="document.querySelector('#registration').scrollIntoView({behavior:'smooth'})">Register Team</button><button onclick="document.querySelector('#stages').scrollIntoView({behavior:'smooth'})">View the Four Ciphers</button></div></section>
+<main><section class="section"><div class="intro-card"><div class="eyebrow">✦ · THE BRIEF · ✦</div><h2>How to Proceed</h2><p>Study every detail. Follow the evidence, inspect what is hidden, and move methodically through the four cipher trials. Collect one secret letter after each correct answer. Arrange all four letters to reveal the final word.</p></div></section>
+<section class="section" id="registration"><div class="section-heading"><div class="eyebrow">✦ · IDENTIFY YOUR INVESTIGATION TEAM · ✦</div><h2>Register the Investigators</h2></div><div class="panel-box" id="registrationBox"><p>No account, password, OTP, or email verification is required. Enter your team details and proceed directly to the investigation.</p><form id="registerForm"><div class="form-grid"><div class="field"><label for="leaderName">Team Leader Name *</label><input id="leaderName" required maxlength="80" placeholder="Enter leader name"></div><div class="field"><label for="leaderEmail">Team Leader Email *</label><input id="leaderEmail" type="email" required maxlength="160" placeholder="name@example.com"></div><div class="field"><label for="player2">Player 2 Name (Optional)</label><input id="player2" maxlength="80" placeholder="Enter player 2 name"></div><div class="field"><label for="player3">Player 3 Name (Optional)</label><input id="player3" maxlength="80" placeholder="Enter player 3 name"></div></div><div class="actions"><button id="registerBtn" type="submit">Register &amp; Continue</button></div><div class="status-line" id="registerStatus" aria-live="polite"></div></form><div id="registeredPanel" class="hidden"><p id="registeredSummary"></p><div class="timer" id="timer">00:00:00</div><div class="actions"><button id="startBtn" type="button">Start Investigation</button><button id="newTeamBtn" type="button">Register Another Team</button></div><div class="status-line" id="startStatus"></div></div></div></section>
+<section class="section" id="leaderboard"><div class="section-heading"><div class="eyebrow">✦ · LIVE ARCHIVE · ✦</div><h2>Investigation Leaderboard</h2><p style="color:var(--muted)">Rankings update as teams solve the ciphers.</p></div><div class="panel-box"><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Team Leader</th><th>Players</th><th>Stages</th><th>Time</th><th>Status</th></tr></thead><tbody id="leaderboardRows"><tr><td colspan="6">Loading leaderboard…</td></tr></tbody></table></div><div class="status-line" id="leaderboardStatus">Connecting to the live archive…</div></div></section>
+<section class="section" id="admin"><div class="section-heading"><div class="eyebrow">✦ · RESTRICTED ARCHIVE · ✦</div><h2>Administrator Access</h2></div><div class="panel-box"><div id="adminLoginPanel"><p>Administrator authentication is separate. Players do not need accounts or authentication.</p><form id="adminLoginForm"><div class="form-grid"><div class="field"><label for="adminEmail">Admin Email</label><input id="adminEmail" type="email" required autocomplete="username"></div><div class="field"><label for="adminPassword">Admin Password</label><input id="adminPassword" type="password" required autocomplete="current-password"></div></div><div class="actions"><button type="submit" id="adminLoginBtn">Admin Login</button></div></form></div><div class="status-line" id="adminStatus" aria-live="polite"></div><div id="adminDashboard" class="hidden"><div class="actions" style="justify-content:space-between"><h2>Registered Teams</h2><button id="adminLogoutBtn" type="button">Admin Logout</button></div><div class="table-wrap"><table><thead><tr><th>Leader</th><th>Email</th><th>Player 2</th><th>Player 3</th><th>Stages</th><th>Final Word</th><th>Time</th></tr></thead><tbody id="adminRows"></tbody></table></div></div></div></section>
+<section class="section hidden" id="stages"><div class="section-heading"><div class="eyebrow">✦ · FOUR ENCRYPTED STAGES · ✦</div><h2>Four Cipher Trials</h2></div><div class="stage-grid"><article class="stage-card" id="card1"><div class="number">Leaf 01 · Observation</div><h3>The Missing Signal</h3><p>Find the familiar error code for a page that does not exist.</p><div class="status" id="status1">Locked</div></article><article class="stage-card" id="card2"><div class="number">Leaf 02 · Inspection</div><h3>The Archive Cipher</h3><p>Inspect the archival record and identify its name.</p><div class="status" id="status2">Locked</div></article><article class="stage-card" id="card3"><div class="number">Leaf 03 · Deduction</div><h3>The Broken Sequence</h3><p>Find the next number in the doubling sequence.</p><div class="status" id="status3">Locked</div></article><article class="stage-card" id="card4"><div class="number">Leaf 04 · Revelation</div><h3>The Final Decryption</h3><p>Join the shadowed word and the recovered digits.</p><div class="status" id="status4">Locked</div></article></div></section>
+<section class="section archive hidden" id="archiveSection"><div class="archive-copy"><div class="eyebrow">✦ · VISUAL STUDY · ✦</div><h2>Archival Folio</h2><p>Not every mark is decoration. Inspect the archival record. The smallest detail may be the one that matters.</p><p><small>Record reference: <strong>archive_7.html</strong></small></p></div><div class="folio"><div class="arch">✧</div><small>PLATE 03 · ARCHIVAL ARCHITECTURE · SPECIMEN PRESERVED FOR THE ROUND 3 FOLIO.</small></div></section>
+<section class="section hidden" id="game"><div class="section-heading"><div class="eyebrow">✦ · THE DECRYPTION CHAMBER · ✦</div><h2>The Investigation</h2><div id="connection">Register your team to begin.</div></div><div class="game-shell"><div class="game-top"><div><div class="eyebrow" id="stageKicker">LEAF 01 OF 04</div><h2 id="stageTitle">The Missing Signal</h2></div><div id="stageCount">0 / 4 completed</div></div><div class="progress-wrap"><div class="progress" id="progress"></div></div>
+<section class="stage-panel active" id="stage1"><h3>01 — The Missing Signal</h3><p>What is the familiar three-digit error code for a page that does not exist?</p><div class="clue-box"><strong>Field note:</strong> A missing page leaves a familiar mark, often seen when a link points nowhere.</div><input id="answer1" autocomplete="off" placeholder="Enter the three-digit code"><p class="hint">Hint: The code begins with the number four.</p><button onclick="submitStage(1)">Submit Observation</button></section>
+<section class="stage-panel" id="stage2"><h3>02 — The Archive Cipher</h3><p>The archival record is named <strong>archive_7.html</strong>. Use the archive name and number together.</p><div class="clue-box"><strong>Archival note:</strong> The seventh archive holds the record. Remove the underscore and file extension.</div><input id="answer2" autocomplete="off" placeholder="Enter the archive reference"><p class="hint">Hint: ARCHIVE followed by 7.</p><button onclick="submitStage(2)">Submit the Record</button></section>
+<section class="stage-panel" id="stage3"><h3>03 — The Broken Sequence</h3><p>Each number is twice the one before it.</p><div class="clue-box"><strong>2 → 4 → 8 → 16 → ?</strong><br>Find the next number.</div><input id="answer3" autocomplete="off" placeholder="Enter the next number"><p class="hint">Hint: Continue the same multiplication rule.</p><button onclick="submitStage(3)">Submit the Deduction</button></section>
+<section class="stage-panel" id="stage4"><h3>04 — The Final Decryption</h3><p>Join the word meaning a dark outline cast by light with the digits 323.</p><div class="clue-box"><strong>Final inscription:</strong> SHADOW + 323. Combine both fragments without spaces.</div><input id="answer4" autocomplete="off" placeholder="Enter the final seal"><p class="hint">Hint: SHADOW followed by 323.</p><button onclick="submitStage(4)">Break the Final Seal</button></section><div class="feedback" id="feedback" aria-live="polite"></div></div>
+<div class="final-box"><div class="eyebrow">✦ · THE LAST INSCRIPTION · ✦</div><h3>Four Letters. One Final Word.</h3><p>Collect one letter after each completed leaf, then arrange them in stage order.</p><div class="reward-grid"><div class="reward"><small>Letter I · Leaf 01</small><span class="letter" id="letter1">—</span><small id="letter1Status">Still concealed</small></div><div class="reward"><small>Letter II · Leaf 02</small><span class="letter" id="letter2">—</span><small id="letter2Status">Still concealed</small></div><div class="reward"><small>Letter III · Leaf 03</small><span class="letter" id="letter3">—</span><small id="letter3Status">Still concealed</small></div><div class="reward"><small>Letter IV · Leaf 04</small><span class="letter" id="letter4">—</span><small id="letter4Status">Still concealed</small></div></div><div id="finalAnswerArea" class="hidden" style="margin-top:24px"><p><strong>Final instruction:</strong> Arrange the four letters you earned.</p><input id="finalAnswer" placeholder="Enter the four-letter word"><div style="margin-top:14px"><button onclick="submitFinal()">Submit Final Word</button></div></div><div class="feedback" id="finalFeedback" aria-live="polite"></div></div></section></main><footer class="footer">WEBQUEST · THE INTERNET MYSTERY · ROUND 03 · END OF FOLIO</footer>
 <script>
-const SUPABASE_URL = "https://suqvuxjlexguwiixktdq.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yyiS54AAVPD5vFlbpRXF-w_O6W88F3K";
-const TEAM_TABLE = "webquest_round3_teams";
-const PROGRESS_TABLE = "webquest_round3_progress";
-const LEADERBOARD_VIEW = "webquest_round3_leaderboard";
-let sb=null, userId=null, team=null, progress={stage1_complete:false,stage2_complete:false,stage3_complete:false,stage4_complete:false,secret_letter1:null,secret_letter2:null,secret_letter3:null,secret_letter4:null,final_word:null}, currentStage=1, timerHandle=null, liveChannel=null, adminMode=false;
-const stageLetters={1:"S",2:"I",3:"T",4:"E"};
-const stageAnswers={1:["404"],2:["ARCHIVE7"],3:["32"],4:["SHADOW323"]};
-function normalize(v){return String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
-function byId(id){return document.getElementById(id);}
-function say(id,msg,good=false){const el=byId(id);if(el){el.textContent=msg;el.style.color=good?"#a8b99a":"#d17b5f";}}
-function completedCount(){return [1,2,3,4].filter(n=>progress["stage"+n+"_complete"]).length;}
-function stageAllowed(n){return n===1||progress["stage"+(n-1)+"_complete"]===true;}
-function formatTime(seconds){seconds=Math.max(0,Number(seconds)||0);const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=Math.floor(seconds%60);return [h,m,s].map(v=>String(v).padStart(2,"0")).join(":");}
-function elapsedSeconds(){if(!team?.started_at)return 0;const end=team.completed_at?new Date(team.completed_at).getTime():Date.now();return Math.max(0,Math.floor((end-new Date(team.started_at).getTime())/1000));}
-function updateTimer(){byId("timer").textContent=formatTime(elapsedSeconds());}
-function startTimer(){if(timerHandle)clearInterval(timerHandle);if(team?.started_at&&!team?.completed_at){updateTimer();timerHandle=setInterval(updateTimer,1000);}else updateTimer();}
-function render(){
-  const count=completedCount();
-  document.querySelectorAll(".stage-panel").forEach(p=>p.classList.remove("active"));
-  const panel=byId("stage"+currentStage);if(panel)panel.classList.add("active");
-  byId("stageKicker").textContent=`CIPHER 0${currentStage} OF 04`;
-  const titles=["The Missing Signal","The Archive Cipher","The Broken Sequence","The Final Decryption"];
-  byId("stageTitle").textContent=titles[currentStage-1];byId("stageCount").textContent=`${count} / 4 decoded`;byId("progress").style.width=(count/4*100)+"%";
-  for(let n=1;n<=4;n++){const card=byId("card"+n);card.classList.toggle("done",!!progress["stage"+n+"_complete"]);card.classList.toggle("active",n===currentStage);byId("status"+n).textContent=progress["stage"+n+"_complete"]?"Cipher Decoded":(stageAllowed(n)?"Ready to Investigate":"Encrypted / Locked");}
-  [1,2,3,4].forEach(n=>{const letter=progress["secret_letter"+n];byId("letter"+n).textContent=letter||"—";byId("letter"+n+"Status").textContent=letter?"Decrypted":"Still concealed";});
-  byId("finalAnswerArea").classList.toggle("hidden",!(count===4));
-  if(progress.final_word){say("finalFeedback","The final word SITE has been recorded. Investigation complete.",true);}
-}
-async function saveProgress(){const payload={team_id:userId,...progress,updated_at:new Date().toISOString()};const {error}=await sb.from(PROGRESS_TABLE).upsert(payload,{onConflict:"team_id"});if(error)throw error;}
-async function loadProgress(){const {data,error}=await sb.from(PROGRESS_TABLE).select("*").eq("team_id",userId).maybeSingle();if(error)throw error;if(data)progress={...progress,...data};}
-async function loadTeam(){const {data,error}=await sb.from(TEAM_TABLE).select("*").eq("team_id",userId).maybeSingle();if(error)throw error;team=data;return data;}
-function showInvestigation(){["stages","archiveSection","game"].forEach(id=>byId(id).classList.toggle("hidden",!team?.started_at));byId("registeredPanel").classList.toggle("hidden",!team);byId("registerForm").classList.toggle("hidden",!!team);if(team){byId("registeredSummary").textContent=`Registered: ${team.leader_name} · ${team.leader_email}${team.player2_name?" · "+team.player2_name:""}${team.player3_name?" · "+team.player3_name:""}`;byId("startBtn").classList.toggle("hidden",!!team.started_at);byId("startStatus").textContent=team.started_at?(team.completed_at?"Investigation completed.":"Investigation is active. Your timer is saved."):"Registration complete. Start when your team is ready.";}startTimer();}
-async function completeRegistration(profile){const {data:{session}}=await sb.auth.getSession();if(!session) return false;userId=session.user.id;const payload={team_id:userId,leader_name:profile.leader_name,leader_email:session.user.email||profile.leader_email,player2_name:profile.player2_name||null,player3_name:profile.player3_name||null};const {error}=await sb.from(TEAM_TABLE).upsert(payload,{onConflict:"team_id"});if(error)throw error;localStorage.removeItem("webquest_pending_team");await loadTeam();await loadProgress();currentStage=[1,2,3,4].find(n=>!progress["stage"+n+"_complete"])||4;showInvestigation();render();say("registerStatus","Email verified. Your team is registered.",true);await refreshLeaderboard();return true;}
-async function handleRegister(e){e.preventDefault();const profile={leader_name:byId("leaderName").value.trim(),leader_email:byId("leaderEmail").value.trim(),player2_name:byId("player2").value.trim(),player3_name:byId("player3").value.trim()};if(!profile.leader_name||!profile.leader_email){say("registerStatus","Enter the team leader name and email.");return;}localStorage.setItem("webquest_pending_team",JSON.stringify(profile));byId("registerBtn").disabled=true;say("registerStatus","Sending a verification link to the team leader email…");try{const {error}=await sb.auth.signInWithOtp({email:profile.leader_email,options:{emailRedirectTo:location.href,shouldCreateUser:true}});if(error)throw error;say("registerStatus","Verification link sent. Open the email on this device and click the link to finish registration.",true);}catch(err){say("registerStatus","Registration failed: "+err.message);}finally{byId("registerBtn").disabled=false;}}
-async function startInvestigation(){if(!team||!userId)return;if(team.started_at){say("startStatus","The investigation has already started.",true);return;}const now=new Date().toISOString();const {data,error}=await sb.from(TEAM_TABLE).update({started_at:now}).eq("team_id",userId).select("*").single();if(error){say("startStatus","Could not start: "+error.message);return;}team=data;showInvestigation();say("startStatus","The investigation has begun. Your timer is running.",true);await refreshLeaderboard();}
-async function submitStage(n){if(!userId||!team?.started_at){say("feedback","Register your team and start the investigation first.");return;}if(!stageAllowed(n)){say("feedback","This cipher remains locked. Decode the previous stage first.");return;}const value=normalize(byId("answer"+n).value);if(!stageAnswers[n].includes(value)){say("feedback","The cipher rejects this answer. Re-examine the evidence.");return;}const old={...progress};progress["stage"+n+"_complete"]=true;progress["secret_letter"+n]=stageLetters[n];if(n===4)team.completed_at=new Date().toISOString();try{await saveProgress();if(n===4){const {error}=await sb.from(TEAM_TABLE).update({completed_at:team.completed_at}).eq("team_id",userId);if(error)throw error;}say("feedback",`Cipher decoded. Your secret letter is ${stageLetters[n]}.`,true);currentStage=Math.min(n+1,4);render();await refreshLeaderboard();}catch(err){progress=old;say("feedback","Could not save your progress: "+err.message);}}
-async function submitFinal(){if(completedCount()!==4){say("finalFeedback","Decode all four ciphers before submitting the final word.");return;}if(normalize(byId("finalAnswer").value)!=="SITE"){say("finalFeedback","Incorrect final word. Arrange your four recovered letters in order.");return;}progress.final_word="SITE";try{await saveProgress();say("finalFeedback","The final word SITE has been accepted. Round 3 is complete.",true);await refreshLeaderboard();}catch(err){progress.final_word=null;say("finalFeedback","Could not save the final word: "+err.message);}}
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function refreshLeaderboard(){try{const {data,error}=await sb.from(LEADERBOARD_VIEW).select("*").order("completed_stages",{ascending:false}).order("elapsed_seconds",{ascending:true}).limit(100);if(error)throw error;const rows=data||[];byId("leaderboardRows").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${safe(r.leader_name)}</td><td>${safe([r.leader_name,r.player2_name,r.player3_name].filter(Boolean).join(", "))}</td><td>${Number(r.completed_stages)||0}/4</td><td>${formatTime(r.elapsed_seconds)}</td><td>${r.final_word?"Completed":r.started_at?"Investigating":"Registered"}</td></tr>`).join(""):'<tr><td colspan="6">No registered teams yet.</td></tr>';say("leaderboardStatus","Live archive · updated just now",true);}catch(err){byId("leaderboardRows").innerHTML='<tr><td colspan="6">Leaderboard is not configured yet. Run the supplied SQL setup script.</td></tr>';say("leaderboardStatus",err.message);}}
-async function isAdmin(){if(!userId)return false;const {data,error}=await sb.from("webquest_round3_admins").select("user_id").eq("user_id",userId).maybeSingle();return !error&&!!data;}
-async function loadAdminDashboard(){const {data,error}=await sb.from(TEAM_TABLE).select("team_id,leader_name,leader_email,player2_name,player3_name,started_at,completed_at").order("created_at",{ascending:false});if(error)throw error;const {data:progs,error:pe}=await sb.from(PROGRESS_TABLE).select("team_id,stage1_complete,stage2_complete,stage3_complete,stage4_complete,final_word");if(pe)throw pe;const map=new Map((progs||[]).map(p=>[p.team_id,p]));byId("adminRows").innerHTML=(data||[]).map(t=>{const p=map.get(t.team_id)||{};const done=[1,2,3,4].filter(n=>p["stage"+n+"_complete"]).length;const secs=t.started_at?Math.floor(((t.completed_at?new Date(t.completed_at):new Date())-new Date(t.started_at))/1000):0;return `<tr><td>${safe(t.leader_name)}</td><td>${safe(t.leader_email)}</td><td>${safe(t.player2_name||"—")}</td><td>${safe(t.player3_name||"—")}</td><td>${done}/4</td><td>${safe(p.final_word||"—")}</td><td>${t.started_at?formatTime(secs):"Not started"}</td></tr>`;}).join("")||'<tr><td colspan="7">No teams registered.</td></tr>';}
-async function adminLogin(e){e.preventDefault();const email=byId("adminEmail").value.trim(),password=byId("adminPassword").value;byId("adminLoginBtn").disabled=true;say("adminStatus","Verifying administrator credentials…");try{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;userId=data.user.id;if(!await isAdmin()){await sb.auth.signOut();userId=null;throw new Error("This account is not listed as an authorized administrator. Add its user ID to webquest_round3_admins.");}adminMode=true;byId("adminLoginPanel").classList.add("hidden");byId("adminDashboard").classList.remove("hidden");say("adminStatus","Administrator authenticated.",true);await loadAdminDashboard();}catch(err){say("adminStatus",err.message);}finally{byId("adminLoginBtn").disabled=false;}}
-async function adminLogout(){await sb.auth.signOut();adminMode=false;userId=null;byId("adminDashboard").classList.add("hidden");byId("adminLoginPanel").classList.remove("hidden");say("adminStatus","Administrator signed out.",true);}
-function subscribeLive(){if(liveChannel)sb.removeChannel(liveChannel);liveChannel=sb.channel("webquest-round3-live").on("postgres_changes",{event:"*",schema:"public",table:"webquest_round3_leaderboard_public"},()=>{refreshLeaderboard();if(adminMode)loadAdminDashboard();}).subscribe();}
-async function init(){if(!window.supabase){say("connection","Supabase library did not load. Check your internet connection.");return;}sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);byId("registerForm").addEventListener("submit",handleRegister);byId("startBtn").addEventListener("click",startInvestigation);byId("signOutBtn").addEventListener("click",async()=>{await sb.auth.signOut();userId=null;team=null;progress={stage1_complete:false,stage2_complete:false,stage3_complete:false,stage4_complete:false};showInvestigation();say("registerStatus","Signed out. Register again to continue.");});byId("adminLoginForm").addEventListener("submit",adminLogin);byId("adminLogoutBtn").addEventListener("click",adminLogout);byId("leaderboardRows").innerHTML='<tr><td colspan="6">Loading leaderboard…</td></tr>';const {data:{session}}=await sb.auth.getSession();const pending=localStorage.getItem("webquest_pending_team");if(session){userId=session.user.id;if(pending){try{await completeRegistration(JSON.parse(pending));}catch(e){say("registerStatus","Could not complete registration: "+e.message);}}else{try{await loadTeam();if(team){await loadProgress();currentStage=[1,2,3,4].find(n=>!progress["stage"+n+"_complete"])||4;showInvestigation();render();}else{say("registerStatus","No team registration found for this account. Fill in the registration form.");}}catch(e){say("registerStatus","Could not load team: "+e.message);}}}else{showInvestigation();say("connection","Register your team to receive an email verification link.",true);}await refreshLeaderboard();subscribeLive();}
+const SUPABASE_URL="https://suqvuxjlexguwiixktdq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_yyiS54AAVPD5vFlbpRXF-w_O6W88F3K";
+// These separate tables are deliberately independent of Supabase Auth for players.
+const TEAM_TABLE="webquest_round3_open_teams",PROGRESS_TABLE="webquest_round3_open_progress",LEADERBOARD_VIEW="webquest_round3_open_leaderboard";
+let sb=null,teamId=null,team=null,livePollHandle=null,progress={stage1_complete:false,stage2_complete:false,stage3_complete:false,stage4_complete:false,secret_letter1:null,secret_letter2:null,secret_letter3:null,secret_letter4:null,final_word:null},currentStage=1,timerHandle=null,liveChannel=null,adminMode=false;
+const letters={1:"S",2:"I",3:"T",4:"E"},answers={1:["404"],2:["ARCHIVE7"],3:["32"],4:["SHADOW323"]};
+const $=id=>document.getElementById(id),normalize=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+function say(id,msg,good=false){const e=$(id);if(e){e.textContent=msg;e.style.color=good?"#a8b99a":"#d17b5f"}}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function countDone(){return [1,2,3,4].filter(n=>progress[`stage${n}_complete`]).length}
+function allowed(n){return n===1||progress[`stage${n-1}_complete`]===true}
+function fmt(sec){sec=Math.max(0,Number(sec)||0);return [Math.floor(sec/3600),Math.floor(sec%3600/60),Math.floor(sec%60)].map(x=>String(x).padStart(2,"0")).join(":")}
+function elapsed(){if(!team?.started_at)return 0;return Math.max(0,Math.floor(((team.completed_at?new Date(team.completed_at):new Date())-new Date(team.started_at))/1000))}
+function tick(){if($("timer"))$("timer").textContent=fmt(elapsed())}
+function runClock(){clearInterval(timerHandle);tick();if(team?.started_at&&!team?.completed_at)timerHandle=setInterval(tick,1000)}
+function render(){const count=countDone(),titles=["The Missing Signal","The Archive Cipher","The Broken Sequence","The Final Decryption"];document.querySelectorAll(".stage-panel").forEach(x=>x.classList.remove("active"));$("stage"+currentStage)?.classList.add("active");$("stageKicker").textContent=`CIPHER 0${currentStage} OF 04`;$("stageTitle").textContent=titles[currentStage-1];$("stageCount").textContent=`${count} / 4 decoded`;$("progress").style.width=count*25+"%";for(let n=1;n<=4;n++){const done=!!progress[`stage${n}_complete`];$("card"+n).classList.toggle("done",done);$("status"+n).textContent=done?"Cipher Decoded":allowed(n)?"Ready to Investigate":"Encrypted / Locked";$("letter"+n).textContent=progress[`secret_letter${n}`]||"—";$("letter"+n+"Status").textContent=progress[`secret_letter${n}`]?"Decrypted":"Still concealed"}$("finalAnswerArea").classList.toggle("hidden",count!==4);if(progress.final_word)say("finalFeedback","The final word SITE has been recorded. Investigation complete.",true)}
+function showTeam(){const registered=!!team;$("registerForm").classList.toggle("hidden",registered);$("registeredPanel").classList.toggle("hidden",!registered);["stages","archiveSection","game"].forEach(id=>$(id).classList.toggle("hidden",!team?.started_at));if(registered){$("registeredSummary").textContent=`Registered: ${team.leader_name} · ${team.leader_email}${team.player2_name?" · "+team.player2_name:""}${team.player3_name?" · "+team.player3_name:""}`;$("startBtn").classList.toggle("hidden",!!team.started_at);$("startStatus").textContent=team.started_at?(team.completed_at?"Investigation completed.":"Registration complete. Timer is running."):"Registration complete. Start when your team is ready."}runClock()}
+function storeLocal(){if(teamId)localStorage.setItem("webquest_round3_team_id",teamId)}
+async function loadTeam(){const {data,error}=await sb.rpc("webquest_round3_get_team",{p_team_id:teamId});if(error)throw error;team=Array.isArray(data)?data[0]:data;if(!team)return;const {data:p,error:pe}=await sb.rpc("webquest_round3_get_progress",{p_team_id:teamId});if(pe)throw pe;const row=Array.isArray(p)?p[0]:p;if(row)progress={...progress,...row};currentStage=[1,2,3,4].find(n=>!progress[`stage${n}_complete`])||4;showTeam();render()}
+async function registerTeam(e){e.preventDefault();const profile={leader_name:$("leaderName").value.trim(),leader_email:$("leaderEmail").value.trim(),player2_name:$("player2").value.trim()||null,player3_name:$("player3").value.trim()||null};if(!profile.leader_name||!profile.leader_email){say("registerStatus","Enter the team leader name and email.");return}$("registerBtn").disabled=true;say("registerStatus","Registering team…");try{teamId=crypto.randomUUID();const payload={id:teamId,...profile};const {error}=await sb.from(TEAM_TABLE).insert(payload);if(error)throw error;team={...payload,started_at:null,completed_at:null,created_at:new Date().toISOString()};progress={stage1_complete:false,stage2_complete:false,stage3_complete:false,stage4_complete:false,secret_letter1:null,secret_letter2:null,secret_letter3:null,secret_letter4:null,final_word:null};const {error:pe}=await sb.from(PROGRESS_TABLE).insert({team_id:teamId,...progress});if(pe)throw pe;storeLocal();showTeam();say("registerStatus","Team registered successfully. No email or authentication step is required.",true);await refreshLeaderboard()}catch(err){say("registerStatus","Registration failed: "+err.message)}finally{$("registerBtn").disabled=false}}
+async function startInvestigation(){if(!team||!teamId)return;if(team.started_at){say("startStatus","The investigation has already started.",true);return}const now=new Date().toISOString();const {error}=await sb.from(TEAM_TABLE).update({started_at:now}).eq("id",teamId);if(error){say("startStatus","Could not start: "+error.message);return}team.started_at=now;showTeam();say("startStatus","The investigation has begun. Your timer is running.",true);await refreshLeaderboard()}
+async function saveProgress(){const {error}=await sb.from(PROGRESS_TABLE).update({...progress,updated_at:new Date().toISOString()}).eq("team_id",teamId);if(error)throw error}
+async function submitStage(n){if(!teamId||!team?.started_at){say("feedback","Register your team and start the investigation first.");return}if(!allowed(n)){say("feedback","Decode the previous stage first.");return}if(progress[`stage${n}_complete`]){say("feedback","This cipher is already decoded.",true);return}if(!answers[n].includes(normalize($("answer"+n).value))){say("feedback","The cipher rejects this answer. Re-examine the evidence.");return}const previous={...progress},oldCompleted=team.completed_at;progress[`stage${n}_complete`]=true;progress[`secret_letter${n}`]=letters[n];if(n===4)team.completed_at=new Date().toISOString();try{await saveProgress();if(n===4){const {error}=await sb.from(TEAM_TABLE).update({completed_at:team.completed_at}).eq("id",teamId);if(error)throw error}say("feedback",`Cipher decoded. Your secret letter is ${letters[n]}.`,true);currentStage=Math.min(n+1,4);render();await refreshLeaderboard()}catch(err){progress=previous;team.completed_at=oldCompleted;say("feedback","Could not save progress: "+err.message)}}
+async function submitFinal(){if(countDone()!==4){say("finalFeedback","Decode all four ciphers first.");return}if(normalize($("finalAnswer").value)!=="SITE"){say("finalFeedback","Incorrect final word. Arrange your recovered letters in order.");return}const old=progress.final_word;progress.final_word="SITE";try{await saveProgress();say("finalFeedback","The final word SITE has been accepted. Round 3 is complete.",true);await refreshLeaderboard()}catch(err){progress.final_word=old;say("finalFeedback","Could not save final word: "+err.message)}}
+async function refreshLeaderboard(){try{const {data,error}=await sb.from(LEADERBOARD_VIEW).select("*").order("completed_stages",{ascending:false}).order("elapsed_seconds",{ascending:true}).limit(100);if(error)throw error;const rows=data||[];$("leaderboardRows").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${safe(r.leader_name)}</td><td>${safe([r.leader_name,r.player2_name,r.player3_name].filter(Boolean).join(", "))}</td><td>${Number(r.completed_stages)||0}/4</td><td>${fmt(r.elapsed_seconds)}</td><td>${r.final_word?"Completed":r.started_at?"Investigating":"Registered"}</td></tr>`).join(""):'<tr><td colspan="6">No registered teams yet.</td></tr>';say("leaderboardStatus","Live archive · updated just now",true)}catch(err){$("leaderboardRows").innerHTML='<tr><td colspan="6">Leaderboard unavailable. Run the supplied SQL setup file.</td></tr>';say("leaderboardStatus",err.message)}}
+async function isAdmin(){const {data:{user},error}=await sb.auth.getUser();if(error||!user)return false;const {data,error:e}=await sb.from("webquest_round3_admins").select("user_id").eq("user_id",user.id).maybeSingle();return !e&&!!data}
+async function loadAdmin(){const {data:teams,error}=await sb.from(TEAM_TABLE).select("*").order("created_at",{ascending:false});if(error)throw error;const {data:ps,error:pe}=await sb.from(PROGRESS_TABLE).select("*");if(pe)throw pe;const map=new Map((ps||[]).map(p=>[p.team_id,p]));$("adminRows").innerHTML=(teams||[]).map(t=>{const p=map.get(t.id)||{},done=[1,2,3,4].filter(n=>p[`stage${n}_complete`]).length,secs=t.started_at?Math.floor(((t.completed_at?new Date(t.completed_at):new Date())-new Date(t.started_at))/1000):0;return `<tr><td>${safe(t.leader_name)}</td><td>${safe(t.leader_email)}</td><td>${safe(t.player2_name||"—")}</td><td>${safe(t.player3_name||"—")}</td><td>${done}/4</td><td>${safe(p.final_word||"—")}</td><td>${t.started_at?fmt(secs):"Not started"}</td></tr>`}).join("")||'<tr><td colspan="7">No teams registered.</td></tr>'}
+async function adminLogin(e){e.preventDefault();$("adminLoginBtn").disabled=true;say("adminStatus","Checking administrator credentials…");try{const {data,error}=await sb.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});if(error)throw error;if(!await isAdmin()){await sb.auth.signOut();throw new Error("This account is not an authorized administrator. Add its user ID to webquest_round3_admins.")}adminMode=true;$("adminLoginPanel").classList.add("hidden");$("adminDashboard").classList.remove("hidden");say("adminStatus","Administrator authenticated.",true);await loadAdmin()}catch(err){say("adminStatus",err.message)}finally{$("adminLoginBtn").disabled=false}}
+async function adminLogout(){await sb.auth.signOut();adminMode=false;$("adminDashboard").classList.add("hidden");$("adminLoginPanel").classList.remove("hidden");say("adminStatus","Administrator signed out.",true)}
+function subscribeLive(){if(livePollHandle)clearInterval(livePollHandle);livePollHandle=setInterval(()=>{refreshLeaderboard();if(adminMode)loadAdmin()},10000)}
+async function init(){if(!window.supabase){say("connection","Supabase library did not load.");return}sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);$("registerForm").addEventListener("submit",registerTeam);$("startBtn").addEventListener("click",startInvestigation);$("newTeamBtn").addEventListener("click",()=>{if(!confirm("Register another team on this browser? The current team ID will be replaced."))return;localStorage.removeItem("webquest_round3_team_id");teamId=null;team=null;progress={stage1_complete:false,stage2_complete:false,stage3_complete:false,stage4_complete:false,secret_letter1:null,secret_letter2:null,secret_letter3:null,secret_letter4:null,final_word:null};$("registerForm").reset();showTeam();say("registerStatus","Enter the next team's details.")});$("adminLoginForm").addEventListener("submit",adminLogin);$("adminLogoutBtn").addEventListener("click",adminLogout);teamId=localStorage.getItem("webquest_round3_team_id");if(teamId){try{await loadTeam();if(!team){localStorage.removeItem("webquest_round3_team_id");teamId=null}}catch(err){say("registerStatus","Could not restore this team's record: "+err.message)}}showTeam();if(teamId)say("connection","Team record restored on this browser.",true);await refreshLeaderboard();subscribeLive()}
 init();
-</script>
-</body>
-</html>
+</script></body></html>
