@@ -629,7 +629,6 @@ code:`<!DOCTYPE html>
   </section>
 </body>
 </html>`,
-answer:"ANCHOR",
 hint:"Read the source carefully."
 },
 
@@ -647,7 +646,6 @@ code:`const gallery = {
 function restoreGallery() {
   return gallery;
 }`,
-answer:"AMBER",
 hint:"Read the source carefully."
 },
 
@@ -664,7 +662,6 @@ code:`function openRecord(path) {
 
   return { ok: true, record };
 }`,
-answer:"404",
 hint:"Read the source carefully."
 },
 
@@ -680,7 +677,6 @@ code:`<main>
     <li>[file unavailable]</li>
   </ul>
 </main>`,
-answer:"MOON",
 hint:"Read the source carefully."
 },
 
@@ -697,7 +693,6 @@ code:`const spectrum = {
 /* The final visible band before ultraviolet,
    often associated with the colour of an amethyst. */
 spectrum.status = "incomplete";`,
-answer:"VIOLET",
 hint:"Read the source carefully."
 },
 
@@ -712,7 +707,6 @@ const columns = 7;
 const total = rows * columns;
 
 console.log(total);`,
-answer:"42",
 hint:"Read the source carefully."
 },
 
@@ -725,7 +719,6 @@ code:`<section class="observatory">
   <!-- A planet follows this curved path as it travels around its star. -->
   <p>Model status: awaiting classification</p>
 </section>`,
-answer:"ORBIT",
 hint:"Read the source carefully."
 },
 
@@ -739,7 +732,6 @@ code:`const recoveredText = "ETIS";
 const restoredText = recoveredText.split("").reverse().join("");
 
 console.log(restoredText);`,
-answer:"SITE",
 hint:"Read the source carefully."
 }
 
@@ -1073,50 +1065,52 @@ return;
 if(progress[`q${n}_complete`])return;
 
 const input=$("answer"+n);
+if(!input||!input.value.trim())return;
 
-if(!input)return;
-
-if(normalize(input.value)!==normalize(questions[n-1].answer)){
-
-say("feedback","Not quite. Review the source fragment and try again.");
-
-return;
-
-}
-
-const old={...progress};
-
-progress[`q${n}_complete`]=true;
-
-const pair=Math.ceil(n/2);
-
-if(n%2===0){
-
-progress[`secret_letter${pair}`]=["T","E","S","I"][pair-1];
-
-}
+const submitButton=input.parentElement.querySelector("button");
+if(submitButton)submitButton.disabled=true;
 
 try{
+const {data,error}=await sb.rpc(
+"webquest_round3_submit_answer",
+{
+p_team_id:teamId,
+p_question_no:n,
+p_answer:input.value.trim()
+}
+);
 
-await saveProgress();
+if(error)throw error;
 
-const msg=n%2===0
-?`Correct! Two questions solved. Your secret letter is ${progress[`secret_letter${pair}`]}.`
-:`Correct! One more correct answer will reveal your next secret letter.`;
+if(!data?.correct){
+say("feedback","Not quite. Review the source fragment and try again.");
+return;
+}
 
-say("feedback",msg,true);
+progress[`q${n}_complete`]=true;
+if(data.letter_index&&data.secret_letter){
+progress[`secret_letter${data.letter_index}`]=data.secret_letter;
+}
+
+const message=data.secret_letter
+?`Correct! Your secret letter is ${data.secret_letter}.`
+:"Correct! Your answer has been recorded.";
+say("feedback",message,true);
+
+// Refresh the authoritative progress record from Supabase.
+const {data:serverProgress,error:progressError}=await sb.rpc(
+"webquest_round3_get_progress",
+{p_team_id:teamId}
+);
+if(progressError)throw progressError;
+const row=Array.isArray(serverProgress)?serverProgress[0]:serverProgress;
+if(row)progress={...row};
 
 renderQuestions();
 
-if(n===8)
-$("finalAnswerArea").classList.remove("hidden");
-
 }catch(err){
-
-progress=old;
-
-say("feedback","Could not save your answer: "+err.message);
-
+say("feedback","Could not submit answer: "+err.message);
+if(submitButton)submitButton.disabled=false;
 }
 
 }
@@ -1128,42 +1122,41 @@ say("finalFeedback","Solve all eight questions first.");
 return;
 }
 
-if(normalize($("finalAnswer").value)!=="SITE"){
-
-say("finalFeedback","That is not the final word. Rearrange the four revealed letters.");
-
+const answerInput=$("finalAnswer");
+if(!answerInput.value.trim()){
+say("finalFeedback","Enter the final word.");
 return;
-
 }
 
-const old=progress.final_word;
-
-progress.final_word="SITE";
+$("finalSubmitBtn").disabled=true;
 
 try{
-
-await saveProgress();
-
-say("finalFeedback","The final word SITE has been accepted. Round 3 is complete.",true);
-
-team.completed_at=team.completed_at||new Date().toISOString();
-
-const {error}=await sb.from(TEAM_TABLE)
-.update({completed_at:team.completed_at})
-.eq("id",teamId);
+const {data,error}=await sb.rpc(
+"webquest_round3_submit_final",
+{
+p_team_id:teamId,
+p_answer:answerInput.value.trim()
+}
+);
 
 if(error)throw error;
 
+if(!data?.correct){
+say("finalFeedback","That is not the final word. Rearrange the four revealed letters.");
+return;
+}
+
+progress.final_word="completed";
+team.completed_at=new Date().toISOString();
+say("finalFeedback","Congratulations! Your investigation is complete.",true);
+renderQuestions();
 runClock();
 
 }catch(err){
-
-progress.final_word=old;
-
-say("finalFeedback","Could not save final word: "+err.message);
-
+say("finalFeedback","Could not submit final word: "+err.message);
+}finally{
+$("finalSubmitBtn").disabled=false;
 }
-
 }
 
 async function isAdmin(){
