@@ -1,4 +1,3 @@
- 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -432,11 +431,6 @@ letter-spacing:1.5px
 </div>
 
 <div class="field">
-<label for="playerPassword">Create Password *</label>
-<input id="playerPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
-</div>
-
-<div class="field">
 <label for="player2">Player 2 Name (Optional)</label>
 <input id="player2" maxlength="80" placeholder="Enter player 2 name">
 </div>
@@ -455,32 +449,8 @@ letter-spacing:1.5px
 <div class="status-line" id="registerStatus" aria-live="polite"></div>
 </form>
 
-<div id="playerLoginPanel" style="margin-top:30px;border-top:1px solid var(--line);padding-top:22px">
-<h3 style="font-size:27px;margin:0 0 8px">Player Login</h3>
-<p>Already registered? Sign in with your team leader email and password to continue your investigation.</p>
-<form id="playerLoginForm">
-<div class="form-grid">
-<div class="field">
-<label for="playerLoginEmail">Team Leader Email</label>
-<input id="playerLoginEmail" type="email" required autocomplete="username" placeholder="name@example.com">
-</div>
-<div class="field">
-<label for="playerLoginPassword">Password</label>
-<input id="playerLoginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password">
-</div>
-</div>
-<div class="actions">
-<button id="playerLoginBtn" type="submit">Player Login</button>
-</div>
-<div class="status-line" id="playerLoginStatus" aria-live="polite"></div>
-</form>
-</div>
-
 <div id="registeredPanel" class="hidden">
 <p id="registeredSummary"></p>
-<div class="actions" style="justify-content:center;margin:12px 0">
-<button id="playerLogoutBtn" type="button">Player Logout</button>
-</div>
 <div class="timer" id="timer">00:00:00</div>
 <p id="startStatus">Your investigation is active.</p>
 </div>
@@ -931,133 +901,144 @@ function showTeam(){
 const registered=!!team;
 
 $("registerForm").classList.toggle("hidden",registered);
-$("playerLoginPanel").classList.toggle("hidden",registered);
+
 $("registeredPanel").classList.toggle("hidden",!registered);
+
 $("game").classList.toggle("hidden",!team?.started_at);
 
 if(registered){
+
 $("registeredSummary").textContent=
-`Logged in: ${team.leader_name} · ${team.leader_email}${team.player2_name?" · "+team.player2_name:""}${team.player3_name?" · "+team.player3_name:""}`;
+`Registered: ${team.leader_name} · ${team.leader_email}${team.player2_name?" · "+team.player2_name:""}${team.player3_name?" · "+team.player3_name:""}`;
 
 $("startStatus").textContent=
 team.completed_at
-?"Investigation completed. You can log out and return later."
-:"Investigation active. Your timer and progress are saved automatically.";
+?"Investigation completed."
+:"Investigation started automatically. Your timer is running.";
+
 }
 
 runClock();
 
 }
 
-async function loadTeamForUser(user){
-const {data,error}=await sb.from(TEAM_TABLE)
-.select("*")
-.eq("auth_user_id",user.id)
-.maybeSingle();
+function storeLocal(){
+if(teamId)
+localStorage.setItem("webquest_round3_team_id",teamId);
+}
+
+async function loadTeam(){
+
+const {data,error}=await sb.rpc(
+"webquest_round3_get_team",
+{p_team_id:teamId}
+);
 
 if(error)throw error;
-if(!data)throw new Error("No WebQuest team is linked to this account. Register a new team or contact the event administrator.");
 
-team=data;
-teamId=data.id;
+team=Array.isArray(data)?data[0]:data;
+
+if(!team)return;
 
 const {data:p,error:pe}=await sb.rpc(
 "webquest_round3_get_progress",
 {p_team_id:teamId}
 );
+
 if(pe)throw pe;
+
 const row=Array.isArray(p)?p[0]:p;
-progress=row?{...row}:{};
+
+if(row)progress={...row};
+
 showTeam();
 renderQuestions();
+
 }
 
 async function registerTeam(e){
+
 e.preventDefault();
 
 const profile={
+
 leader_name:$("leaderName").value.trim(),
-leader_email:$("leaderEmail").value.trim().toLowerCase(),
+
+leader_email:$("leaderEmail").value.trim(),
+
 player2_name:$("player2").value.trim()||null,
+
 player3_name:$("player3").value.trim()||null
+
 };
-const password=$("playerPassword").value;
-if(!profile.leader_name||!profile.leader_email||password.length<6)return;
+
+if(!profile.leader_name||!profile.leader_email)return;
 
 $("registerBtn").disabled=true;
-say("registerStatus","Creating your player account and registering the team…");
+
+say("registerStatus","Registering team and opening the investigation…");
 
 try{
-const {data:authData,error:authError}=await sb.auth.signUp({
-email:profile.leader_email,
-password,
-options:{data:{leader_name:profile.leader_name}}
-});
-if(authError)throw authError;
-const user=authData.user;
-const session=authData.session;
-if(!user)throw new Error("Account creation did not return a user. Please try again.");
-if(!session){
-throw new Error("Email confirmation is enabled in Supabase. Disable Confirm email in Authentication → Providers → Email to allow immediate registration, or confirm your email and then use Player Login.");
-}
 
 teamId=crypto.randomUUID();
+
 const now=new Date().toISOString();
-const payload={id:teamId,...profile,auth_user_id:user.id,started_at:now};
+
+const payload={
+id:teamId,
+...profile,
+started_at:now
+};
+
 const {error}=await sb.from(TEAM_TABLE).insert(payload);
+
 if(error)throw error;
 
 progress={};
-for(let n=1;n<=8;n++)progress[`q${n}_complete`]=false;
-for(let n=1;n<=4;n++)progress[`secret_letter${n}`]=null;
+
+for(let n=1;n<=8;n++)
+progress[`q${n}_complete`]=false;
+
+for(let n=1;n<=4;n++)
+progress[`secret_letter${n}`]=null;
+
 progress.final_word=null;
 
-const {error:pe}=await sb.from(PROGRESS_TABLE).insert({team_id:teamId,...progress});
+const {error:pe}=await sb.from(PROGRESS_TABLE).insert({
+team_id:teamId,
+...progress
+});
+
 if(pe)throw pe;
 
-team={...payload,completed_at:null,created_at:now};
+team={
+...payload,
+completed_at:null,
+created_at:now
+};
+
+storeLocal();
 showTeam();
 renderQuestions();
-say("registerStatus","Registration successful. Your investigation has started.",true);
+
+say(
+"registerStatus",
+"Registration successful. Your investigation has started.",
+true
+);
+
 $("game").scrollIntoView({behavior:"smooth"});
 
 }catch(err){
+
 say("registerStatus","Registration failed: "+err.message);
+
 }finally{
+
 $("registerBtn").disabled=false;
-}
+
 }
 
-async function playerLogin(e){
-e.preventDefault();
-$("playerLoginBtn").disabled=true;
-say("playerLoginStatus","Signing in to your investigation…");
-try{
-const {data,error}=await sb.auth.signInWithPassword({
-email:$("playerLoginEmail").value.trim().toLowerCase(),
-password:$("playerLoginPassword").value
-});
-if(error)throw error;
-await loadTeamForUser(data.user);
-say("playerLoginStatus","Login successful. Your previous progress has been restored.",true);
-$("game").scrollIntoView({behavior:"smooth"});
-}catch(err){
-say("playerLoginStatus",err.message);
-await sb.auth.signOut();
-team=null;teamId=null;progress={};showTeam();
-}finally{
-$("playerLoginBtn").disabled=false;
-}
-}
-
-async function playerLogout(){
-try{
-await sb.auth.signOut();
-clearInterval(timerHandle);
-team=null;teamId=null;progress={};
-showTeam();
-say("playerLoginStatus","You have been logged out. Sign in anytime to continue.",true);
-}catch(err){say("playerLoginStatus","Logout failed: "+err.message);}
 }
 
 async function saveProgress(){
@@ -1305,42 +1286,66 @@ say("adminStatus","Administrator signed out.",true);
 async function init(){
 
 if(!window.supabase){
+
 say("connection","Supabase library did not load.");
+
 return;
+
 }
 
-sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+sb=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_PUBLISHABLE_KEY
+);
 
 $("registerForm").addEventListener("submit",registerTeam);
-$("playerLoginForm").addEventListener("submit",playerLogin);
-$("playerLogoutBtn").addEventListener("click",playerLogout);
+
 $("adminLoginForm").addEventListener("submit",adminLogin);
+
 $("adminLogoutBtn").addEventListener("click",adminLogout);
+
 $("finalSubmitBtn").addEventListener("click",submitFinal);
 
-// Restore an authenticated player's team after a refresh.
-const {data:{session}}=await sb.auth.getSession();
-if(session?.user){
+teamId=localStorage.getItem("webquest_round3_team_id");
+
+if(teamId){
+
 try{
-await loadTeamForUser(session.user);
-say("connection","Player session restored. Your investigation is ready.",true);
-}catch(err){
-await sb.auth.signOut();
-say("playerLoginStatus",err.message);
+
+await loadTeam();
+
+if(!team){
+
+localStorage.removeItem("webquest_round3_team_id");
+
+teamId=null;
+
 }
+
+}catch(err){
+
+say("registerStatus","Could not restore this team's record: "+err.message);
+
+}
+
 }
 
 showTeam();
 
+if(teamId)
+say("connection","Team record restored on this browser.",true);
+
 pollHandle=setInterval(()=>{
-if(adminMode)loadAdmin().catch(e=>say("adminStatus",e.message));
+
+if(adminMode)
+loadAdmin().catch(e=>say("adminStatus",e.message));
+
 },10000);
 
 }
+
 init();
 
 </script>
 </body>
 </html>
-
-keep player login in dasboard
